@@ -1,0 +1,36 @@
+- name: Get indy running
+  hosts: indy
+  gather_facts: false # this has to be false if indy does not have python
+  connection: ssh
+
+  tasks:    
+    - name: issue a test command
+      ansible.builtin.raw: "python3 --version"
+      failed_when: false  # this will never fail      changed_when: false # this will never be yellow
+      register: result
+
+        #- debug:        #    var: result
+
+    - name: use raw to install python
+      ansible.builtin.raw: "apt-get update -y"
+      become: yes
+      when: result.rc != 0
+
+    - name: use raw to install python
+      ansible.builtin.raw: "apt install python3-pip -y"
+      become: yes
+      when: result.rc != 0   
+
+    - name: use raw to install python based on std out
+      ansible.builtin.raw: "apt install python3-pip -y"
+      become: yes
+      when: result.stderr is search("not found")
+
+    - name: use shell to do a history search
+      ansible.builtin.shell: "cat file.txt | grep this"
+      register: result
+      changed_when: false
+      failed_when: false
+
+    - debug:
+        var: result
